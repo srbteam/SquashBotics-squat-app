@@ -27,8 +27,8 @@ PLACEHOLDERS (labelled in the app)
   Start drill, the drive pad and the side buttons show "Not connected in this preview".
 - Play screen is labelled "Replay": it replays recorded clips.
 - The data covers several players (6 sessions), so Feedback says "Squat was fooled", not "you".
-- Profile: there is no server and no sign-in. The "account" is stored on the phone only (localStorage).
-  "Sign in" is marked "Coming later" and does nothing.
+- Profile and Sign in (07-signin): there is no server. Sign-in asks for a name and email and marks the phone as signed in;
+  no password, nothing is sent anywhere, and the page says so. The "account" is stored on the phone only (localStorage).
 
 REBUILD
 python3 /tmp/claude-0/app/work/app/build.py      (reads /tmp/claude-0/app/data, writes this folder)
