@@ -1,7 +1,28 @@
-Squat app (installable web app)
+Squat app (installable web app), v6
 
-Put this folder online over HTTPS (GitHub Pages is free), open the address in Safari on iPhone,
-tap Share, then Add to Home Screen. It installs with the Squat icon, opens full screen, and works offline after the first open.
+DEPLOY
+Put every file and folder here online over HTTPS at the same place as before (GitHub Pages repo SquashBotics-squat-app):
+upload/replace all files, keep the folders clips/, skel/ and icons/. All links are relative, so it works under the
+/SquashBotics-squat-app/ sub-path. On iPhone: open the address in Safari, Share, Add to Home Screen.
+Phones that already installed the app get the new version by themselves: sw.js has a new cache name on every build,
+the new worker takes over at once, and an open app shows "New version, reloading" and reloads.
+After the first open, every screen works offline (posters, 3D skeletons and clips are cached in the background).
 
-GitHub Pages: new repo -> upload every file in this folder (keep the icons/ folder) -> Settings -> Pages ->
-Source: Deploy from a branch, branch main, folder / (root) -> Save. The address appears at the top of that page after a minute.
+SCREENS (same file names as before)
+01-play  02-swings  03-feedback  04-squat  05-lab  06-profile (new, from the person button at the top right of every screen)
+
+WHAT IS REAL
+- Squat's call, "Squat knew", "called right", "times you fooled it": v5 shot-call predictions, held out
+  (each session called by a model that never saw it), made 50 ms before the hit; 25 ms shown where it changes its mind.
+- Lab model numbers (v5 against v4, by call time, confusion, by family, per session, caveats): data/session.json.
+- Clips, posters, swing measurements and 3D skeletons: data/shots.json, clips/, skel/ (see build.json for what was present).
+- Feedback cards: data/session.json "feedback" (counts are real counts of the sessions).
+
+PLACEHOLDERS (labelled in the app)
+- Squat screen: battery, Jetson temperature, Wi-Fi, "Connected", drill controls and the drive pad do not talk to the robot.
+- Play screen says "Live" but replays recorded clips.
+- Profile: there is no server and no sign-in. The "account" is stored on the phone only (localStorage).
+  "Sign in" is marked "Coming later" and does nothing.
+
+REBUILD
+python3 /tmp/claude-0/app/work/app/build.py      (reads /tmp/claude-0/app/data, writes this folder)
