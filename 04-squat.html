@@ -311,16 +311,21 @@ const PROF = {
   set(p) { try { localStorage.setItem(this.key, JSON.stringify(p)); return true; } catch (e) { return false; } },
   clear() { try { localStorage.removeItem(this.key); } catch (e) {} },
 };
+const mfmt = (x, d = 0) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(d);   // one minus sign style
 const initials = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 /* what Squat said about a shot, from v5's calls 50 ms and 25 ms before the hit */
 function squatSays(s) {
   const v = s.v5 || {}, p = v.p50 || [], i = ['drive', 'crosscourt', 'boast'].indexOf(v.call50), conf = i >= 0 && p[i] != null ? p[i] : null;
+  // lead = ms before the REAL hit (differs from 50 / 25 on shots whose real hit came before the stored contact)
+  const L50 = v.lead50 ?? 50, L25 = v.lead25 ?? 25, late = L => L < 5;
   let when;
-  if (v.right50 && v.call25 === v.call50) when = '50 ms before the hit';
-  else if (v.right50) when = 'At 50 ms, then changed its mind';
-  else if (v.right25) when = 'Changed its mind at 25 ms';
+  if (v.right50 && late(L50)) when = 'Only after the hit: not an early read';
+  else if (v.right50 && v.call25 === v.call50) when = L50 + ' ms before the hit';
+  else if (v.right50) when = `At ${L50} ms, then changed its mind`;
+  else if (v.right25 && late(L25)) when = 'Only after the hit: not an early read';
+  else if (v.right25) when = L25 === 25 ? 'Changed its mind at 25 ms' : `Changed its mind ${L25} ms before the hit`;
   else when = 'Fooled Squat';
-  return { guess: v.call50, conf, right: !!v.right50, when, fooled: !v.right50 };
+  return { guess: v.call50, conf, right: !!v.right50, when, fooled: !v.right50, late: late(L50) };
 }
 function headerProfile() {
   const tb = $('.topbar'); if (!tb || $('.pbtn', tb)) return;
@@ -406,7 +411,7 @@ function headerProfile() {
         <div><span class="k">Jetson</span><span class="v tnum">54 °C</span></div>
       </div>
     </div>
-    <p class="foot" style="margin:12px 2px 0">Battery, Jetson temperature and Wi-Fi are placeholders: Squat does not report them to the app yet.</p>
+    <p class="foot" style="margin:12px 2px 0">Preview screen: the controls and status here are not connected to the robot yet. Battery, Jetson temperature and Wi-Fi are example values.</p>
   </div>
 
   <div class="wrap block drillcard">
@@ -442,7 +447,7 @@ function headerProfile() {
 </div>
 
 <script>
-const D = {"key":{"speed":"racket_speed","stance":"stance","front":"contact_fwd","reach":null},"x":{"n":444,"v5_50":[329,115],"v5_25":[333,111],"v4_50":[301,143],"v4_25":[307,137],"nsess":6,"shown":{"n":30,"right50":22,"fooled":8},"caveats":"Squat picked the hitter and refined the contact time with hindsight (after the hit), and some racket positions were filled in from later frames. Live, the numbers will be somewhat lower. Only 6 sessions, mostly one player, and only 39 boasts, so boast numbers are rough. The model was built last night on these same shots. Each session was scored by a model that never saw it, but expect a small drop on new sessions. Squat called the shot 25 or 50 ms before contact assuming it knows when contact will happen. A live call that fast is not yet timed end to end.","caveat_list":["Squat picked the hitter and refined the contact time with hindsight (after the hit), and some racket positions were filled in from later frames. Live, the numbers will be somewhat lower.","Only 6 sessions, mostly one player, and only 39 boasts, so boast numbers are rough.","The model was built last night on these same shots. Each session was scored by a model that never saw it, but expect a small drop on new sessions.","Squat called the shot 25 or 50 ms before contact assuming it knows when contact will happen. A live call that fast is not yet timed end to end."],"fake":false},"fake":false,"hand":"R","latest":"Nov 6"};
+const D = {"key":{"speed":"racket_speed","stance":"stance","front":"contact_fwd","reach":null},"x":{"n":444,"v5_50":[329,115],"v5_25":[333,111],"v4_50":[301,143],"v4_25":[307,137],"nsess":6,"shown":{"n":30,"right50":22,"fooled":8},"caveats":"Squat picked the hitter and refined the contact time with hindsight (after the hit), and some racket positions were filled in from later frames. Live, the numbers will be somewhat lower. Only 6 sessions, mostly one player, and only 39 boasts, so boast numbers are rough. The model was built last night on these same shots. Each session was scored by a model that never saw it, but expect a small drop on new sessions. Squat called the shot 25 or 50 ms before contact assuming it knows when contact will happen. A live call that fast is not yet timed end to end.","caveat_list":["Squat picked the hitter and refined the contact time with hindsight (after the hit), and some racket positions were filled in from later frames. Live, the numbers will be somewhat lower.","Only 6 sessions, mostly one player, and only 39 boasts, so boast numbers are rough.","The model was built last night on these same shots. Each session was scored by a model that never saw it, but expect a small drop on new sessions.","Squat called the shot 25 or 50 ms before contact assuming it knows when contact will happen. A live call that fast is not yet timed end to end."],"fake":false},"fake":false,"hand":"R","latest":"Nov 6","first":"Oct 16"};
 mountChrome(3);
 const X = D.x, st = { drill: 'drive', wall: 'R', n: 50, pace: 3, src: 'racket', lead: 0 };
 const DRILLS = {
@@ -507,6 +512,9 @@ MODES.forEach(([k, t1, t2, acc], i) => {
   $('#react').appendChild(r);
 });
 segmented($('#react'));
+// preview only: nothing here talks to the robot
+let toastT; const toast = t => { let e = $('.upd'); if (!e) { e = h('div', { class: 'upd' }); document.body.appendChild(e); } e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 1800); };
+[$('#go'), ...$$('#dpad button'), ...$$('.drive .side button')].forEach(b => b.addEventListener('click', () => toast('Not connected in this preview')));
 robot(); pattern();
 onTheme(() => { robot(); pattern(); });
 </script>

@@ -12,15 +12,21 @@ SCREENS (same file names as before)
 01-play  02-swings  03-feedback  04-squat  05-lab  06-profile (new, from the person button at the top right of every screen)
 
 WHAT IS REAL
-- Squat's call, "Squat knew", "called right", "times you fooled it": v5 shot-call predictions, held out
-  (each session called by a model that never saw it), made 50 ms before the hit; 25 ms shown where it changes its mind.
+- Squat's call, "Squat knew", "called right", "times it was fooled": v5 shot-call predictions, held out
+  (each session called by a model that never saw it), made 50 ms before the stored contact time; 25 ms shown where it
+  changes its mind. On 4 clips the real hit came earlier than that time: the app gives the true lead (or says the call came
+  after the hit and does not count as an early read).
+- Racket speed reads "at least N m/s" where the racket was blurred and the value is the lower bound from the ball.
+- The Lab draws the racket faint where no camera confirmed it (data/racket_seen.json).
 - Lab model numbers (v5 against v4, by call time, confusion, by family, per session, caveats): data/session.json.
 - Clips, posters, swing measurements and 3D skeletons: data/shots.json, clips/, skel/ (see build.json for what was present).
 - Feedback cards: data/session.json "feedback" (counts are real counts of the sessions).
 
 PLACEHOLDERS (labelled in the app)
-- Squat screen: battery, Jetson temperature, Wi-Fi, "Connected", drill controls and the drive pad do not talk to the robot.
-- Play screen says "Live" but replays recorded clips.
+- Squat screen is a preview, labelled on screen: battery, Jetson temperature, Wi-Fi and "Connected" are example values;
+  Start drill, the drive pad and the side buttons show "Not connected in this preview".
+- Play screen is labelled "Replay": it replays recorded clips.
+- The data covers several players (6 sessions), so Feedback says "Squat was fooled", not "you".
 - Profile: there is no server and no sign-in. The "account" is stored on the phone only (localStorage).
   "Sign in" is marked "Coming later" and does nothing.
 
