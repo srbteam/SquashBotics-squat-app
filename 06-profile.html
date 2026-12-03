@@ -389,9 +389,8 @@ function headerProfile() {
       <div><span class="k">Name</span><span class="fld"><input id="f_name" type="text" autocomplete="name" placeholder="Your name" maxlength="40"></span></div>
       <div><span class="k">Email <span class="faint" style="font-size:13px">optional</span></span><span class="fld"><input id="f_email" type="email" inputmode="email" autocomplete="email" placeholder="none" maxlength="80" style="width:170px"></span></div>
       <div class="sub"><span class="msg" id="m_email"></span></div>
-      <div><span class="k" id="si_k">Sign in</span><span class="v"><a id="si_a" href="07-signin.html" style="color:var(--brand);font-weight:600">Sign in</a></span></div>
     </div>
-    <p class="local" style="margin-top:14px"><b>Sign-in is on this phone only.</b> There is no server yet, so your “account” is this phone: everything on this page is saved in this browser only, never sent anywhere. Deleting the app or clearing Safari’s website data removes it.</p>
+    <p class="local" style="margin-top:14px"><b>There is no server and no sign-in.</b> Your “account” is this phone: everything on this page is saved in this browser only, never sent anywhere. Deleting the app or clearing Safari’s website data removes it.</p>
   </div>
 
   <div class="wrap block">
@@ -451,7 +450,6 @@ const BODY = [
 const imperial = () => P.units === 'imperial';
 function status(t) { $('#saved').textContent = t; }
 function save() { const ok = PROF.set(P); status(ok ? 'Saved on this phone' : 'Could not save: this browser is blocking storage (private mode?)'); avatar(); }
-function signRow() { const on = !!(P.signed_in && P.name); $('#si_k').textContent = on ? 'Signed in' : 'Sign in'; $('#si_a').textContent = on ? 'Manage' : 'Sign in'; }
 function avatar() { const ini = initials(P.name); $('#av').innerHTML = ini ? esc(ini) : ICON.user; $('#whoname').textContent = P.name || 'You';
   const pb = $('.pbtn'); if (pb) pb.innerHTML = ini ? `<span class="ini">${esc(ini)}</span>` : ICON.user; }
 function fmtLen(cm, key) {
@@ -537,8 +535,8 @@ $('#export').onclick = async () => {
 $('#del').onclick = () => {
   if (!confirm('Delete your profile, measurements and goals from this phone? This cannot be undone.')) return;
   PROF.clear(); P = {}; ['f_name', 'f_email', 'f_racket', 'f_racket_g', 'f_grip', 'f_level'].forEach(id => $('#' + id).value = ''); $('#outbox').innerHTML = '';
-  setSeg($('#units'), 'metric'); setSeg($('#hand'), D.hand || ''); drawBody(); drawGoals(); avatar(); signRow(); status('Deleted from this phone');
+  setSeg($('#units'), 'metric'); setSeg($('#hand'), D.hand || ''); drawBody(); drawGoals(); avatar(); status('Deleted from this phone');
 };
-drawBody(); drawGoals(); avatar(); signRow();
+drawBody(); drawGoals(); avatar();
 </script>
 <script>$$("[data-icon]").forEach(e=>{const k=e.dataset.icon;e.outerHTML=ICON[k]||""})</script></body></html>
